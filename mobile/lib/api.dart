@@ -5,6 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
 import 'models.dart';
+import 'part_export.dart' show Layout;
 
 /// Same backend the Partwise website uses.
 const String apiBase = 'https://lamp.rosslampdemo.com/mern/api';
@@ -202,6 +203,17 @@ class Api {
     if (res.statusCode >= 400) _decode(res); // throws ApiException
     final name = _fileNameFrom(res.headers['content-disposition']) ?? fallbackName;
     return DownloadedFile(res.bodyBytes, name);
+  }
+
+  /// GET /api/projects/:id -> the editor layout saved by the website, or
+  /// null if the project hasn't been set up there yet.
+  static Future<Layout?> getLayout(String token, Project p) async {
+    final res = await http
+        .get(Uri.parse('$apiBase/projects/${p.id}'), headers: _auth(token))
+        .timeout(_timeout);
+    final project = _decode(res)['project'];
+    final layout = project is Map<String, dynamic> ? project['pageLayout'] : null;
+    return layout is Map<String, dynamic> ? Layout.fromJson(layout) : null;
   }
 
   /// POST /api/projects (multipart "file": a PDF or .partwise file).

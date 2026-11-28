@@ -41,13 +41,12 @@ class _StartScreenState extends State<StartScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.library_music_rounded, size: 64, color: scheme.primary),
+            Image.asset('assets/partwise-logo.png', width: 96, height: 96),
             const SizedBox(height: 24),
             const SizedBox(
                 width: 24,

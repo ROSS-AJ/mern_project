@@ -6,6 +6,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../api.dart';
 import '../models.dart';
+import '../part_export.dart';
 import '../session.dart';
 import 'pdf_view_screen.dart';
 
@@ -68,8 +69,16 @@ class _ProjectScreenState extends State<ProjectScreen> {
           children: [
             const ListTile(
               title: Text('Export'),
-              subtitle: Text(
-                  'Save or send this score. Part PDFs are exported from the website.'),
+              subtitle: Text('Save or send this score.'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.library_music_outlined),
+              title: const Text('Part PDFs'),
+              subtitle: Text(_p.partNames.isEmpty
+                  ? 'Set up parts on the website first'
+                  : 'One PDF per part. Pick one or more'),
+              enabled: _p.partNames.isNotEmpty,
+              onTap: () => Navigator.pop(ctx, 'parts'),
             ),
             ListTile(
               leading: const Icon(Icons.picture_as_pdf_outlined),
@@ -89,6 +98,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
       ),
     );
     if (choice == null) return;
+    if (choice == 'parts') return _exportParts();
     await _run('Preparing export…', () async {
       final file = choice == 'pdf'
           ? await Api.downloadPdf(widget.token, _p)
@@ -100,6 +110,69 @@ class _ProjectScreenState extends State<ProjectScreen> {
       await SharePlus.instance.share(ShareParams(
         files: [XFile(out.path)],
         subject: _p.title,
+      ));
+    });
+  }
+
+  /// Part PDFs: pick parts, then each one becomes its own PDF and they're
+  /// all handed to the share sheet together.
+  Future<void> _exportParts({String? only}) async {
+    Layout? layout;
+    var loaded = false;
+    await _run('Loading parts…', () async {
+      layout = await Api.getLayout(widget.token, _p);
+      loaded = true;
+    });
+    if (!mounted || !loaded) return; // the error was already shown
+    final parts = layout?.exportableParts ?? const <LPart>[];
+    if (parts.isEmpty) {
+      _snack('No parts are set up yet. Assign staffs to parts on the website first.');
+      return;
+    }
+    final chosen = await showModalBottomSheet<List<LPart>>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (_) => _PartPicker(
+        parts: parts,
+        initial: only == null
+            ? parts.map((p) => p.id).toSet()
+            : parts.where((p) => p.name == only).map((p) => p.id).toSet(),
+      ),
+    );
+    if (chosen == null || chosen.isEmpty) return;
+
+    final source = layout!;
+    await _run('Downloading score…', () async {
+      final pdf = await Api.downloadPdf(widget.token, _p);
+      if (mounted) setState(() => _busy = 'Rendering pages…');
+      final needed = {for (final part in chosen) ...pagesForPart(source, part.id)};
+      final pages = await renderPages(pdf.bytes, needed);
+
+      final dir = await getTemporaryDirectory();
+      final folder = Directory('${dir.path}/parts');
+      if (await folder.exists()) await folder.delete(recursive: true);
+      await folder.create(recursive: true);
+
+      final files = <XFile>[];
+      for (var i = 0; i < chosen.length; i++) {
+        final part = chosen[i];
+        if (mounted) {
+          setState(() => _busy = chosen.length == 1
+              ? 'Making ${part.name}…'
+              : 'Making ${part.name} (${i + 1} of ${chosen.length})…');
+        }
+        final bytes = await buildPartPdf(source, part, pages);
+        final file = File('${folder.path}/${partFileName(_p.title, part.name)}');
+        await file.writeAsBytes(bytes, flush: true);
+        files.add(XFile(file.path, mimeType: 'application/pdf'));
+      }
+      if (!mounted) return;
+      await SharePlus.instance.share(ShareParams(
+        files: files,
+        subject: chosen.length == 1
+            ? '${_p.title} - ${chosen.first.name}'
+            : '${_p.title} - ${chosen.length} parts',
       ));
     });
   }
@@ -264,6 +337,10 @@ class _ProjectScreenState extends State<ProjectScreen> {
               ),
               const SizedBox(height: 28),
               Text('Parts (${_p.partNames.length})', style: text.titleMedium),
+              if (_p.partNames.isNotEmpty)
+                Text('Tap a part to export it as a PDF.',
+                    style: text.bodySmall
+                        ?.copyWith(color: scheme.onSurfaceVariant)),
               const SizedBox(height: 8),
               if (_p.partNames.isEmpty)
                 Text(
@@ -275,9 +352,13 @@ class _ProjectScreenState extends State<ProjectScreen> {
                   spacing: 8,
                   runSpacing: 8,
                   children: _p.partNames
-                      .map((n) => Chip(
+                      .map((n) => ActionChip(
                             avatar: const Icon(Icons.music_note, size: 18),
                             label: Text(n),
+                            tooltip: 'Export $n as a PDF',
+                            onPressed: _busy == null
+                                ? () => _exportParts(only: n)
+                                : null,
                           ))
                       .toList(),
                 ),
@@ -288,7 +369,7 @@ class _ProjectScreenState extends State<ProjectScreen> {
                   leading: Icon(Icons.computer),
                   title: Text('Editing is on the website'),
                   subtitle: Text(
-                      'Use the Partwise website to adjust staffs, add text and export part PDFs.'),
+                      'Use the Partwise website to adjust staffs and add text. Part PDFs use what is saved there.'),
                 ),
               ),
               const SizedBox(height: 12),
@@ -300,6 +381,98 @@ class _ProjectScreenState extends State<ProjectScreen> {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Checkbox list of parts, with Select all and an Export button.
+class _PartPicker extends StatefulWidget {
+  const _PartPicker({required this.parts, required this.initial});
+  final List<LPart> parts;
+  final Set<String> initial;
+
+  @override
+  State<_PartPicker> createState() => _PartPickerState();
+}
+
+class _PartPickerState extends State<_PartPicker> {
+  late final Set<String> _selected = {...widget.initial};
+
+  @override
+  Widget build(BuildContext context) {
+    final all = _selected.length == widget.parts.length;
+    final count = _selected.length;
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.8),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              title: const Text('Export parts'),
+              subtitle: const Text('Each part becomes its own PDF.'),
+              trailing: TextButton(
+                onPressed: () => setState(() => all
+                    ? _selected.clear()
+                    : _selected.addAll(widget.parts.map((p) => p.id))),
+                child: Text(all ? 'Select none' : 'Select all'),
+              ),
+            ),
+            const Divider(height: 1),
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final part in widget.parts)
+                    CheckboxListTile(
+                      key: Key('part-${part.id}'),
+                      value: _selected.contains(part.id),
+                      title: Text(part.name.isEmpty ? 'Untitled part' : part.name),
+                      secondary: const Icon(Icons.music_note),
+                      onChanged: (on) => setState(() => on == true
+                          ? _selected.add(part.id)
+                          : _selected.remove(part.id)),
+                    ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(context),
+                      style: OutlinedButton.styleFrom(
+                          minimumSize: const Size.fromHeight(48)),
+                      child: const Text('Cancel'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: FilledButton(
+                      key: const Key('export-parts'),
+                      onPressed: count == 0
+                          ? null
+                          : () => Navigator.pop(
+                              context,
+                              widget.parts
+                                  .where((p) => _selected.contains(p.id))
+                                  .toList()),
+                      style: FilledButton.styleFrom(
+                          minimumSize: const Size.fromHeight(48)),
+                      child: Text(count == 1
+                          ? 'Export 1 PDF'
+                          : 'Export $count PDFs'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

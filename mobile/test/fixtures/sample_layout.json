@@ -1,0 +1,29 @@
+{"title":"Carol of the Bells","parts":[{"id":"pn","name":"Piano"},{"id":"vn","name":"Violin I"},{"id":"vc","name":"Cello"},{"id":"cl","name":"Clarinet in B♭"}],
+"pages":[
+ {"width":1700,"height":2200,"angle":0,"detected":true,"systems":[]},
+ {"width":1700,"height":2200,"angle":0.4,"detected":true,"systems":[
+  {"id":"s1","status":"auto","staffs":[
+   {"id":"a","top":0.10,"bottom":0.13,"spacing":0.0075,"lineCount":5,"partId":"vn"},
+   {"id":"b","top":0.17,"bottom":0.20,"spacing":0.0075,"lineCount":5,"partId":"vc","splitAbove":0.155},
+   {"id":"c","top":0.24,"bottom":0.27,"spacing":0.0075,"lineCount":5,"partId":"pn"},
+   {"id":"d","top":0.30,"bottom":0.33,"spacing":0.0075,"lineCount":5,"partId":"pn"},
+   {"id":"e","top":0.36,"bottom":0.39,"spacing":0.0075,"lineCount":5,"partId":null}]},
+  {"id":"s2","status":"confirmed","bandTop":0.47,"staffs":[
+   {"id":"f","top":0.50,"bottom":0.53,"spacing":0.0075,"lineCount":5,"partId":"vn"},
+   {"id":"g","top":0.57,"bottom":0.60,"spacing":0.0075,"lineCount":5,"partId":"vc"},
+   {"id":"h","top":0.64,"bottom":0.67,"spacing":0.0075,"lineCount":5,"partId":"pn"},
+   {"id":"i","top":0.70,"bottom":0.73,"spacing":0.0075,"lineCount":5,"partId":"pn"}]}]},
+ {"width":1700,"height":2200,"angle":-0.3,"detected":true,"systems":[
+  {"id":"s3","status":"auto","bandBottom":0.5,"staffs":[
+   {"id":"j","top":0.12,"bottom":0.15,"spacing":0.0075,"lineCount":5,"partId":"vc"},
+   {"id":"k","top":0.19,"bottom":0.22,"spacing":0.0075,"lineCount":5,"partId":"vn"}]}]}],
+"regions":[
+ {"id":"r1","page":0,"kind":"shared","rects":[{"x":0.2,"y":0.1,"w":0.6,"h":0.08}],"targets":"all","partId":null,"suggested":false},
+ {"id":"r2","page":1,"kind":"shared","rects":[{"x":0.05,"y":0.05,"w":0.2,"h":0.03},{"x":0.2,"y":0.06,"w":0.1,"h":0.03}],"targets":"all","partId":null,"suggested":false},
+ {"id":"r3","page":1,"kind":"staff","rects":[{"x":0.4,"y":0.145,"w":0.1,"h":0.02}],"targets":"all","partId":"vn","suggested":false},
+ {"id":"r4","page":1,"kind":"shared","rects":[{"x":0.1,"y":0.44,"w":0.3,"h":0.045}],"targets":["vn","pn"],"partId":null,"suggested":false},
+ {"id":"r5","page":1,"kind":"shared","rects":[{"x":0.6,"y":0.215,"w":0.2,"h":0.02}],"targets":"all","partId":null,"suggested":false},
+ {"id":"r6","page":1,"kind":"shared","rects":[{"x":0.1,"y":0.8,"w":0.2,"h":0.02}],"targets":"all","partId":null,"suggested":true},
+ {"id":"r7","page":2,"kind":"staff","rects":[{"x":0.3,"y":0.17,"w":0.1,"h":0.03}],"targets":"all","partId":"vc","suggested":false},
+ {"id":"r8","page":2,"x":0.1,"y":0.4,"w":0.5,"h":0.05,"targets":"all","suggested":false}
+]}
