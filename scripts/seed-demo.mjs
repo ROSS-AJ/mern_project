@@ -23,7 +23,7 @@ const require = createRequire(new URL('../package.json', import.meta.url));
 const mongoose = require('mongoose');
 const { PDFDocument, StandardFonts } = createRequire(new URL('../web/package.json', import.meta.url))('pdf-lib');
 
-if (/rosslampdemo/.test(API)) throw new Error('This creates test data; point it at a local server, not the live one.');
+if (/rosslampdemo|usepartwise/.test(API)) throw new Error('This creates test data; point it at a local server, not the live one.');
 
 const json = { 'Content-Type': 'application/json' };
 

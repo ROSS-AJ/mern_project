@@ -22,9 +22,9 @@ mongoose
 
 // --- Email ----------------------------------------------------------------
 // Front end site, the verify link sends people back here
-const FRONTEND_URL = process.env.FRONTEND_URL || 'https://lamp.rosslampdemo.com/login';
+const FRONTEND_URL = process.env.FRONTEND_URL || 'https://usepartwise.com/login';
 // Public address of this api, used for the links in emails
-const PUBLIC_API_URL = process.env.PUBLIC_API_URL || 'https://lamp.rosslampdemo.com/mern/api';
+const PUBLIC_API_URL = process.env.PUBLIC_API_URL || 'https://usepartwise.com/mern/api';
 // The site's page for choosing a new password (the link in reset emails).
 // Defaults to /reset-password next to FRONTEND_URL's sign-in page.
 const RESET_URL = process.env.RESET_URL ||

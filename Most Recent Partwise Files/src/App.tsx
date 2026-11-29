@@ -7,7 +7,7 @@ import logoUrl from './assets/partwise-logo.png'
 import { HomePage } from './HomePage'
 
 // Override with VITE_API_URL (e.g. a local server.js while developing)
-const API_BASE: string = import.meta.env.VITE_API_URL ?? 'https://lamp.rosslampdemo.com/mern/api'
+const API_BASE: string = import.meta.env.VITE_API_URL ?? 'https://usepartwise.com/mern/api'
 
 type IconName =
   | 'arrowLeft'
