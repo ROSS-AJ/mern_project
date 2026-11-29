@@ -729,9 +729,9 @@ function DashboardScreen() {
 
       <section className="dashboard-welcome">
         <DriftingNotes count={20} />
-        <p className="dashboard-eyebrow">YOUR MUSIC WORKSPACE</p>
+        <p className="dashboard-eyebrow">YOUR SCORES</p>
         <h1>Welcome back.</h1>
-        <p>Your sheet music workspace is ready.</p>
+        <p>Upload a new score or pick up where you left off.</p>
       </section>
 
       <section className="dashboard-upload">
