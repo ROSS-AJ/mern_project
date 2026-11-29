@@ -333,7 +333,7 @@
 .home-cta:hover { background: var(--pw-frame-hover); }
 .home-cta-note { margin: 12px 0 0; color: var(--pw-muted); font-size: 13px; }
 
-.home-steps { max-width: 1060px; margin: 0 auto; padding: 40px 48px 20px; display: grid; gap: 96px; scroll-margin-top: 90px; }
+.home-steps { max-width: 1060px; margin: 0 auto; padding: 40px 48px 110px; display: grid; gap: 96px; scroll-margin-top: 90px; }
 .home-step { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: 64px; }
 .home-step:nth-child(even) .home-step-text { order: 2; }
 .home-step-number { width: 30px; height: 30px; display: inline-grid; place-items: center; border: 2px solid var(--pw-frame); border-radius: 50%; color: var(--pw-frame); font-size: 13px; font-weight: 700; }
@@ -345,9 +345,6 @@
 .home-slide { transition: opacity .5s ease, transform .5s ease; }
 .home-move { transform-box: view-box; transform-origin: 0 0; transition: transform 1s cubic-bezier(.65, 0, .35, 1); }
 
-.home-about { max-width: 640px; margin: 0 auto; padding: 110px 24px 90px; text-align: center; scroll-margin-top: 90px; }
-.home-about h2 { margin: 0 0 16px; color: var(--pw-navy); font-family: 'Libre Baskerville', Georgia, serif; font-size: 36px; font-weight: 400; letter-spacing: -1px; }
-.home-about p { margin: 0 0 30px; color: #4d544e; font-size: 16px; line-height: 1.7; }
 
 .home-footer { display: flex; align-items: center; gap: 18px; padding: 18px 48px 22px; color: var(--pw-navy); font-size: 12px; }
 .home-footer > span { margin-right: auto; }
@@ -365,11 +362,10 @@ html { scroll-behavior: smooth; }
   .home-nav-extra { display: none; }
   .home-intro { --hero-h: calc(100dvh - 10px - 64px); }
   .home-hero { top: 64px; --pw-score-clear: radial-gradient(ellipse 190px 150px at 50% 50%, transparent 45%, #000 100%); }
-  .home-steps { padding: 20px 16px; gap: 64px; }
+  .home-steps { padding: 20px 16px 72px; gap: 64px; }
   .home-step { grid-template-columns: 1fr; gap: 24px; }
   .home-step:nth-child(even) .home-step-text { order: 0; }
   .home-step h2 { font-size: 34px; }
-  .home-about { padding: 72px 16px 64px; }
   .home-footer { flex-wrap: wrap; justify-content: center; padding: 18px 16px; }
   .home-footer > span { width: 100%; margin: 0; text-align: center; }
 }
