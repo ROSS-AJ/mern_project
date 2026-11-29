@@ -1,0 +1,9 @@
+# Search engines may index the public pages. Signed-in pages and the API stay out.
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /mern/
+Disallow: /reset-password
+
+Sitemap: https://usepartwise.com/sitemap.xml

@@ -1183,8 +1183,30 @@ function AdminScreen() {
   )
 }
 
+/** The browser tab title for each page. Search results show these too. */
+const PAGE_TITLES: Record<string, string> = {
+  '/': 'Partwise: split a full score into parts',
+  '/login': 'Sign in · Partwise',
+  '/register': 'Create an account · Partwise',
+  '/forgot-password': 'Reset your password · Partwise',
+  '/reset-password': 'Choose a new password · Partwise',
+  '/dashboard': 'Your scores · Partwise',
+  '/admin': 'Admin · Partwise',
+  '/terms': 'Terms of Service · Partwise',
+  '/privacy': 'Privacy Policy · Partwise',
+}
+
+/** Keeps the tab title and the canonical address (index.html) in step with the page. */
+function usePageMeta(path: string) {
+  useEffect(() => {
+    document.title = PAGE_TITLES[path] ?? 'Partwise'
+    document.querySelector('link[rel="canonical"]')?.setAttribute('href', `https://usepartwise.com${path === '/' ? '/' : path}`)
+  }, [path])
+}
+
 export default function App() {
   const path = usePath()
+  usePageMeta(path)
 
   switch (path) {
     case '/login':
