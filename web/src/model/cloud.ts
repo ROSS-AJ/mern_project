@@ -6,7 +6,7 @@
 import type { ProjectDoc } from './types.ts';
 import { writePartwiseFile, partwiseFileName } from './partwiseFile.ts';
 
-export const API_BASE: string = import.meta.env.VITE_API_URL ?? 'https://lamp.rosslampdemo.com/mern/api';
+export const API_BASE: string = import.meta.env.VITE_API_URL ?? 'https://usepartwise.com/mern/api';
 
 const TOKEN_KEY = 'authToken';
 

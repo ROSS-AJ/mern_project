@@ -7,7 +7,7 @@ import 'package:http/http.dart' as http;
 import 'models.dart';
 
 /// Same backend the Partwise website uses.
-const String apiBase = 'https://lamp.rosslampdemo.com/mern/api';
+const String apiBase = 'https://usepartwise.com/mern/api';
 
 /// Thrown when the server answers with an error status.
 class ApiException implements Exception {
