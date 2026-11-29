@@ -283,7 +283,7 @@ const DRIFT = [
 export function SplitDrawing() {
   const DURATION = 7600
   const { ref, t } = useTimeline(DURATION, 3200)
-  const fade = loopFade(t, DURATION)
+  // It ends exactly where it starts (the page whole again), so it loops without fading.
   const apart = settle(prog(t, 1300, 2500)) * (1 - easeInOut(prog(t, 5400, 6600)))
   const gap = 15
 
@@ -294,7 +294,7 @@ export function SplitDrawing() {
         role="img"
         aria-label="The labelled page of Beethoven's Fifth breaks apart into one strip per instrument"
       >
-        <g opacity={fade}>
+        <g>
           {LABEL_STAVES.map((s, i) => {
             const top = CUTS[i]
             const bottom = CUTS[i + 1]
