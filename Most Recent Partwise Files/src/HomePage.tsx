@@ -208,7 +208,7 @@ function ExportDrawing() {
           )
         })}
         <g className="home-fade" opacity={stage >= 3 ? 1 : 0}>
-          <text x={170} y={212} textAnchor="middle" fill={INK} fontSize={10} fontFamily="DM Sans, sans-serif" opacity={0.6}>Ready to print or send</text>
+          <text x={170} y={212} textAnchor="middle" fill={INK} fontSize={10} fontFamily="DM Sans, sans-serif" opacity={0.6}>One PDF per instrument</text>
         </g>
       </svg>
     </div>
@@ -307,38 +307,36 @@ export function HomePage() {
         <h1>Partwise</h1>
         <p className="home-steps-line">Label <span aria-hidden="true">·</span> Split <span aria-hidden="true">·</span> Export</p>
         <a className="home-cta" href={EDITOR_URL}>Open editor <Chevron /></a>
-        <p className="home-cta-note">Works in your browser, no account needed</p>
+        <p className="home-cta-note">No account needed</p>
       </section>
       </div>
 
       <div id="how" className="home-steps">
         <Step number={1} title="Label" drawing={<LabelDrawing />}>
           <p>
-            Upload your score as a PDF and list who’s playing, top to bottom, the way they appear in the score.
-            Partwise reads every page and labels each staff with its player.
+            Upload a PDF of your score and type in the instruments from top to bottom. Partwise goes through each
+            page and tags every staff with the instrument it thinks it is.
           </p>
-          <p>Check its work as you go and fix any staff it got wrong.</p>
+          <p>If it gets one wrong, you can change it.</p>
         </Step>
         <Step number={2} title="Split" drawing={<SplitDrawing />}>
           <p>
-            Each page is cut along its staffs, and every player’s lines are pulled out of the full score and put in
-            order.
+            Then it cuts each page up by staff and groups them by instrument, so all the flute lines end up
+            together, all the cello lines together, and so on.
           </p>
-          <p>Nothing is redrawn, so the music looks exactly like your original.</p>
+          <p>It cuts from your actual PDF instead of a screenshot, so nothing gets blurry.</p>
         </Step>
         <Step number={3} title="Export" drawing={<ExportDrawing />}>
-          <p>
-            Each part is laid out on fresh pages and saved as its own PDF, ready to print or send to your players.
-          </p>
-          <p>Sign in to save the score and come back to it later.</p>
+          <p>You get one PDF per instrument, laid out on regular letter-size pages.</p>
+          <p>Make an account if you want to save your scores and come back to them later.</p>
         </Step>
       </div>
 
       <section id="about" className="home-about">
         <h2>About us</h2>
         <p>
-          Partwise is a student class project. We built it because making parts from a full score by hand, cropping
-          and pasting every line for every player, takes hours. Partwise does it in minutes, right in your browser.
+          Partwise started as a class project. Making parts from a full score usually means cropping and pasting
+          every line by hand, which takes forever, so we wanted to see if we could get a computer to do most of it.
         </p>
         <a className="home-cta" href={EDITOR_URL}>Open editor <Chevron /></a>
       </section>
