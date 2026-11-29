@@ -149,8 +149,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Icon(Icons.library_music_rounded,
-                        size: 64, color: scheme.primary),
+                    Center(
+                      child: Image.asset('assets/partwise-logo.png',
+                          key: const Key('logo'),
+                          width: 96,
+                          height: 96,
+                          semanticLabel: 'Partwise logo'),
+                    ),
                     const SizedBox(height: 12),
                     Text('Partwise',
                         textAlign: TextAlign.center,
