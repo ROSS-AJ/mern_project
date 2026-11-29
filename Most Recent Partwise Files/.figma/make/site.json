@@ -1,10 +1,11 @@
 {
-  "description": "Convert full-score sheet music PDFs into individual player parts with alignment and instrument controls, ready to export as a single PDF.",
+  "description": "",
   "robots": {
-    "index": false
+    "index": true
   },
   "accessibility": {
     "addBypassLinks": false,
     "ignoreReducedMotion": false
-  }
+  },
+  "title": ""
 }

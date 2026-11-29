@@ -13,7 +13,8 @@ export default defineConfig(({ mode }) => {
   const emitSourcemaps = mode === 'development'
 
   return {
-    base: '/partwise/',
+    // Pages: /login, /register, /dashboard; the editor at /editor/
+    base: '/',
     build: {
       sourcemap: emitSourcemaps ? 'inline' : false,
       minify: !emitSourcemaps,
@@ -30,12 +31,23 @@ react(),
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),
+        // The score editor's code (web/src): the dashboard reuses its parts
+        // export and lossless PDF shrinking, loaded only when used.
+        '@editor': path.resolve(__dirname, '../web/src'),
       },
     },
     server: {
       host: process.env.FIGMA_DEV_SERVER_HOST || '0.0.0.0',
       port: parseInt(process.env.PORT || '8443'),
       strictPort: true,
+      // The score editor (web/, its own dev server on 5173) appears at
+      // /editor/ here too, like in production. Same address means it shares
+      // this site's sign-in, so projects open from the dashboard.
+      // This folder plus the editor's code, which the alias above reaches into.
+      fs: { allow: [__dirname, path.resolve(__dirname, '../web')] },
+      proxy: {
+        '/editor': { target: 'http://localhost:5173', ws: true },
+      },
       watch: {
         ignored: [
           '**/.figma/**',
@@ -90,8 +102,8 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
 
   const title = config.title ?? "Figma Make App"
   const description = config.description ?? ''
-  // Imported HTML keeps its own favicon; new Makes default to the Make product icon.
-  const favicon = config.icons?.icon ?? '/favicon.svg'
+  // index.html links the Partwise favicons itself; only add one if the config names it.
+  const favicon = config.icons?.icon ?? ''
   const socialImage = config.openGraph?.image ?? ''
   const language = sanitizeHtmlValue(config.language) || 'en'
   const googleAnalyticsId = sanitizeHtmlValue(config.analytics?.googleAnalyticsId)
