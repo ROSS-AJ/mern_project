@@ -156,10 +156,16 @@ const Paper = (props: { x: number; y: number; width: number; height: number; opa
 
 // --- 1. Label --------------------------------------------------------------------
 
-/* The top of the page: title area to the timpani, in image pixels. */
-const LABEL_VIEW = { x: -20, y: 170, w: 1500, h: 780 }
+/* The top of the page (title area to the timpani) and the frame round it, in
+   image pixels. Label and Split share these so the page is the same size in
+   both; the frame leaves room for the strips to come apart in Split. */
+const PAGE_TOP = 180
+const PAGE_BOTTOM = 940
+const LABEL_VIEW = { x: -20, y: 110, w: 1500, h: 900 }
 const LABEL_STAVES = STAVES.slice(0, 7)
 const CHIP_X = 1262
+/** Where a staff's name chip sits, beside the staff's middle. */
+const chipY = (s: { top: number; bottom: number }) => (s.top + s.bottom) / 2 - 22
 /** The timpani staff is first guessed as a horn; the pointer fixes it. */
 const WRONG = 6
 
@@ -176,8 +182,7 @@ export function LabelDrawing() {
   const fixed = t > 6350
   const pickerOpen = t > 5320 && !fixed
   const target = LABEL_STAVES[WRONG]
-  const chipY = (s: { top: number; bottom: number }) => (s.top + s.bottom) / 2 - 22
-
+  
   const stops: Stop[] = [
     { t: 0, x: 1460, y: 1000 },
     { t: 4500, x: 1460, y: 1000 },
@@ -195,8 +200,8 @@ export function LabelDrawing() {
         aria-label="A page of Beethoven's Fifth: each staff is found and labelled with its instrument, and a wrong guess is corrected with a click"
       >
         <g opacity={fade}>
-          <Paper x={-4} y={180} width={1262} height={760} />
-          <ScoreCrop x={0} y={180} w={1258} h={760} dx={-4} dy={180} dw={1258} dh={760} />
+          <Paper x={-4} y={PAGE_TOP} width={1262} height={PAGE_BOTTOM - PAGE_TOP} />
+          <ScoreCrop x={0} y={PAGE_TOP} w={1258} h={PAGE_BOTTOM - PAGE_TOP} dx={-4} dy={PAGE_TOP} dw={1258} dh={PAGE_BOTTOM - PAGE_TOP} />
 
           {/* The scan line, and the box round each staff it has passed */}
           {LABEL_STAVES.map((s, i) => {
@@ -253,87 +258,64 @@ export function LabelDrawing() {
 
 // --- 2. Split --------------------------------------------------------------------
 
-/** Where the page is cut: halfway between neighbouring staffs, as the editor does. */
-const SPLIT_STAVES = STAVES.slice(0, 5)
+/** Where the page comes apart: halfway between neighbouring staffs, as the editor cuts. */
 const CUTS = [
-  200,
-  ...SPLIT_STAVES.slice(1).map((s, i) => Math.round((SPLIT_STAVES[i].bottom + s.top) / 2)),
-  Math.round(SPLIT_STAVES[SPLIT_STAVES.length - 1].bottom + 42),
+  PAGE_TOP,
+  ...LABEL_STAVES.slice(1).map((s, i) => Math.round((LABEL_STAVES[i].bottom + s.top) / 2)),
+  PAGE_BOTTOM,
 ]
-/** Each strip's own small, uneven drift once cut free (degrees, px). */
+/** Each strip's own small, uneven drift once it comes free (degrees, px). */
 const DRIFT = [
-  { r: -1.4, x: -26, y: -34 },
-  { r: 0.9, x: 18, y: -12 },
-  { r: -0.5, x: -10, y: 8 },
-  { r: 1.2, x: 24, y: 26 },
-  { r: -0.8, x: -14, y: 46 },
+  { r: -1.1, x: -18, y: -6 },
+  { r: 0.7, x: 14, y: 4 },
+  { r: -0.4, x: -8, y: -3 },
+  { r: 0.9, x: 20, y: 6 },
+  { r: -0.7, x: -12, y: -4 },
+  { r: 0.5, x: 10, y: 3 },
+  { r: -1.0, x: -16, y: 8 },
 ]
 
 /**
- * Step 2. A cut runs along the gap under each staff, left to right, like a
- * blade drawn by hand, and the page comes apart into strips that drift a
- * little, each tagged with its instrument. Then they slide back together.
+ * Step 2. Picks up where Label ends: the same page, already labelled. Then it
+ * breaks apart along the gaps between staffs into one strip per instrument,
+ * each drifting and tilting a little like cut paper, and later slides back.
  */
 export function SplitDrawing() {
-  const DURATION = 8800
-  const { ref, t } = useTimeline(DURATION, 4600)
+  const DURATION = 7600
+  const { ref, t } = useTimeline(DURATION, 3200)
   const fade = loopFade(t, DURATION)
-  const apart = settle(prog(t, 3300, 4300)) * (1 - easeInOut(prog(t, 6800, 7900)))
-  const spread = 24
+  const apart = settle(prog(t, 1300, 2500)) * (1 - easeInOut(prog(t, 5400, 6600)))
+  const gap = 15
 
   return (
     <div ref={ref} className="home-figure">
-      <svg viewBox="-50 70 1500 860" role="img" aria-label="The page of Beethoven's Fifth is cut between its staffs and comes apart into one strip per instrument">
+      <svg
+        viewBox={`${LABEL_VIEW.x} ${LABEL_VIEW.y} ${LABEL_VIEW.w} ${LABEL_VIEW.h}`}
+        role="img"
+        aria-label="The labelled page of Beethoven's Fifth breaks apart into one strip per instrument"
+      >
         <g opacity={fade}>
-          {SPLIT_STAVES.map((s, i) => {
+          {LABEL_STAVES.map((s, i) => {
             const top = CUTS[i]
             const bottom = CUTS[i + 1]
             const d = DRIFT[i]
-            const dy = apart * (i - (SPLIT_STAVES.length - 1) / 2) * spread * 2 + apart * d.y * 0.5
+            const dy = apart * ((i - (LABEL_STAVES.length - 1) / 2) * gap + d.y)
             const dx = apart * d.x
-            const cx = 630
             const cy = (top + bottom) / 2
             return (
-              <g key={i} transform={`translate(${dx} ${dy}) rotate(${apart * d.r} ${cx} ${cy})`}>
+              <g key={i} transform={`translate(${dx} ${dy}) rotate(${apart * d.r} 630 ${cy})`}>
+                {/* The paper of this strip, which only shows its own edges once it is loose */}
                 <rect
                   x={-4} y={top} width={1262} height={bottom - top} fill="#fffefa"
-                  stroke="#d9d6cc" strokeWidth={1.5} strokeOpacity={apart}
-                  style={{ filter: apart > 0.05 ? 'drop-shadow(0 4px 6px rgba(23,25,23,.12))' : undefined }}
+                  stroke="#d9d6cc" strokeWidth={1.5} strokeOpacity={i === 0 || i === LABEL_STAVES.length - 1 ? 1 : apart}
+                  style={{ filter: `drop-shadow(0 ${2 + apart * 4}px ${4 + apart * 6}px rgba(23,25,23,${0.08 + apart * 0.06}))` }}
                 />
                 <ScoreCrop x={0} y={top} w={1258} h={bottom - top} dx={-4} dy={top} dw={1258} dh={bottom - top} />
-                <rect x={-4} y={top} width={10} height={bottom - top} fill={s.color} opacity={apart} />
-              </g>
-            )
-          })}
-
-          {/* The cut lines, drawn left to right with a slight wobble */}
-          {CUTS.slice(1, -1).map((y, i) => {
-            const start = 900 + i * 380
-            const u = easeInOut(prog(t, start, start + 900))
-            const gone = prog(t, 3300, 3500)
-            if (u <= 0 || gone >= 1) return null
-            const wobble = (x: number) => y + Math.sin(x / 90 + i) * 2.2
-            const end = -4 + 1262 * u
-            const xs = Array.from({ length: 27 }, (_, k) => -4 + (1262 * k) / 26).filter((x) => x < end)
-            const points = [...xs, end].map((x) => `${x},${wobble(x)}`).join(' ')
-            return (
-              <g key={i} opacity={1 - gone}>
-                <polyline points={points} fill="none" stroke={NAVY} strokeWidth={3} strokeDasharray="14 9" />
-                <g transform={`translate(${-4 + 1262 * u} ${wobble(-4 + 1262 * u)})`}>
-                  <circle r={9} fill={NAVY} opacity={u < 1 ? 0.9 : 0} />
+                <rect x={SYSTEM_LEFT - 8} y={s.top - 14} width={SYSTEM_RIGHT - SYSTEM_LEFT + 16} height={s.bottom - s.top + 28} rx={6} fill={s.color} fillOpacity={0.1} />
+                <g transform={`translate(${CHIP_X} ${chipY(s)})`}>
+                  <rect width={196} height={44} rx={22} fill={s.color} />
+                  <text x={98} y={30} textAnchor="middle" fill="#fff" fontSize={24} fontWeight={600} fontFamily={FONT}>{s.name}</text>
                 </g>
-              </g>
-            )
-          })}
-
-          {/* Instrument tags on each strip once apart */}
-          {SPLIT_STAVES.map((s, i) => {
-            const d = DRIFT[i]
-            const dy = apart * (i - (SPLIT_STAVES.length - 1) / 2) * spread * 2 + apart * d.y * 0.5
-            return (
-              <g key={i} opacity={apart} transform={`translate(${1270 + apart * d.x} ${(s.top + s.bottom) / 2 - 20 + dy})`}>
-                <rect width={150} height={40} rx={20} fill={s.color} />
-                <text x={75} y={27} textAnchor="middle" fill="#fff" fontSize={22} fontWeight={600} fontFamily={FONT}>{s.name}</text>
               </g>
             )
           })}
