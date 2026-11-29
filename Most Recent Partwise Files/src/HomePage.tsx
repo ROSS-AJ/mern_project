@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { EDITOR_URL, isSignedIn } from './router'
 import { PageLink } from './LegalPages'
+import { ExportDrawing, LabelDrawing, SplitDrawing } from './HomeDrawings'
 import { ScoreBackdrop, ScoreCredits } from './ScoreBackdrop'
 import logoUrl from './assets/partwise-logo.png'
 
@@ -9,48 +10,6 @@ import logoUrl from './assets/partwise-logo.png'
  * steps, each with a small looping drawing of what happens in it.
  */
 
-const PARTS = [
-  { name: 'Flute', color: '#14385f' },
-  { name: 'Clarinet', color: '#315f4e' },
-  { name: 'Cello', color: '#db6848' },
-]
-const INK = '#171917'
-
-/**
- * Steps through a drawing's stages while it is on screen. Each stage lasts
- * durations[stage] ms, then it wraps round to 0. With reduced motion it just
- * shows the finished drawing (`still`).
- */
-function useStages(durations: number[], still: number) {
-  const ref = useRef<HTMLDivElement>(null)
-  const [stage, setStage] = useState(0)
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setStage(still)
-      return
-    }
-    let current = 0
-    let timer: number | undefined
-    const tick = () => {
-      current = (current + 1) % durations.length
-      setStage(current)
-      timer = window.setTimeout(tick, durations[current])
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      window.clearTimeout(timer)
-      if (entry.isIntersecting) timer = window.setTimeout(tick, durations[current])
-    }, { threshold: 0.3 })
-    if (ref.current) observer.observe(ref.current)
-    return () => {
-      observer.disconnect()
-      window.clearTimeout(timer)
-    }
-    // durations and still are fixed per drawing
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-  return { ref, stage }
-}
-
 /** Same numbers on every render, so the drawings don't jump. */
 function seeded(seed: number) {
   let s = seed
@@ -58,161 +17,6 @@ function seeded(seed: number) {
     s = (s * 16807) % 2147483647
     return s / 2147483647
   }
-}
-
-/** One staff of music, drawn from (0, 0): five lines, barlines and a few notes. */
-function Staff({ width, seed, gap = 3.2, bars = 3 }: { width: number; seed: number; gap?: number; bars?: number }) {
-  const rand = seeded(seed)
-  const height = gap * 4
-  const notes = Array.from({ length: bars * 4 }, (_, i) => {
-    const bar = Math.floor(i / 4)
-    const x = (width / bars) * bar + (width / bars) * (0.18 + (i % 4) * 0.21)
-    const y = Math.round(rand() * 8) * (gap / 2)
-    return { x, y }
-  })
-  return (
-    <g>
-      {[0, 1, 2, 3, 4].map((line) => (
-        <line key={line} x1={0} x2={width} y1={line * gap} y2={line * gap} stroke={INK} strokeWidth={0.5} opacity={0.55} />
-      ))}
-      {Array.from({ length: bars + 1 }, (_, bar) => (
-        <line key={bar} x1={(width / bars) * bar} x2={(width / bars) * bar} y1={0} y2={height} stroke={INK} strokeWidth={0.6} opacity={0.6} />
-      ))}
-      {notes.map(({ x, y }, i) => (
-        <g key={i}>
-          <ellipse cx={x} cy={y} rx={gap * 0.62} ry={gap * 0.44} transform={`rotate(-20 ${x} ${y})`} fill={INK} />
-          <line x1={x + gap * 0.55} x2={x + gap * 0.55} y1={y} y2={y - gap * 2.6} stroke={INK} strokeWidth={0.5} />
-        </g>
-      ))}
-    </g>
-  )
-}
-
-/* The full score page the first two drawings start from: two systems of three staffs. */
-const PAGE = { x: 120, y: 14, width: 200, height: 212 }
-const STAFF_X = PAGE.x + 16
-const STAFF_W = 168
-const staffY = (system: number, part: number) => PAGE.y + 28 + system * 100 + part * 26
-
-/** Step 1: each staff gets its player's name, one player at a time. */
-function LabelDrawing() {
-  const { ref, stage } = useStages([900, 700, 700, 2800], 3)
-  return (
-    <div ref={ref} className="home-figure">
-      <svg viewBox="0 0 340 240" role="img" aria-label="A score page whose staffs are labelled Flute, Clarinet and Cello, one after another">
-        <rect {...PAGE} rx={3} fill="#fffef9" stroke={INK} strokeWidth={1.5} />
-        {[0, 1].map((system) =>
-          PARTS.map((part, p) => {
-            const on = stage >= p + 1
-            const y = staffY(system, p)
-            return (
-              <g key={`${system}-${p}`}>
-                <rect
-                  className="home-fade"
-                  x={PAGE.x + 6} y={y - 7} width={PAGE.width - 12} height={27} rx={3}
-                  fill={part.color} opacity={on ? 0.13 : 0}
-                />
-                <g transform={`translate(${STAFF_X} ${y})`}>
-                  <Staff width={STAFF_W} seed={system * 7 + p + 1} />
-                </g>
-                <g className="home-slide" style={{ opacity: on ? 1 : 0, transform: `translateX(${on ? 0 : -10}px)` }}>
-                  <line x1={102} x2={PAGE.x + 6} y1={y + 6} y2={y + 6} stroke={part.color} strokeWidth={1} strokeDasharray="2 2" />
-                  <rect x={18} y={y - 3} width={84} height={19} rx={9.5} fill={part.color} />
-                  <text x={60} y={y + 10} textAnchor="middle" fill="#fff" fontSize={10} fontWeight={600} fontFamily="DM Sans, sans-serif">{part.name}</text>
-                </g>
-              </g>
-            )
-          }),
-        )}
-      </svg>
-    </div>
-  )
-}
-
-/** Step 2: the page comes apart and each player's staffs line up in their own column. */
-function SplitDrawing() {
-  const { ref, stage } = useStages([1300, 1100, 2600], 2)
-  const apart = stage >= 1
-  const scale = 0.58
-  return (
-    <div ref={ref} className="home-figure">
-      <svg viewBox="0 0 340 240" role="img" aria-label="The score page splits apart and each player's staffs move into their own column">
-        <rect className="home-fade" {...PAGE} x={PAGE.x - 50} rx={3} fill="#fffef9" stroke={INK} strokeWidth={1.5} opacity={apart ? 0 : 1} />
-        {PARTS.map((part, p) => (
-          <text
-            key={part.name}
-            className="home-fade"
-            x={14 + p * 110 + (STAFF_W * scale) / 2} y={84} textAnchor="middle"
-            fill={part.color} fontSize={11} fontWeight={700} fontFamily="DM Sans, sans-serif"
-            opacity={apart ? 1 : 0}
-          >
-            {part.name}
-          </text>
-        ))}
-        {[0, 1].map((system) =>
-          PARTS.map((part, p) => {
-            const from = `translate(${STAFF_X - 50}px, ${staffY(system, p)}px) scale(1)`
-            const to = `translate(${14 + p * 110}px, ${110 + system * 40}px) scale(${scale})`
-            return (
-              <g key={`${system}-${p}`} className="home-move" style={{ transform: apart ? to : from, transitionDelay: apart ? `${(p * 2 + system) * 70}ms` : '0ms' }}>
-                <rect x={-10} y={-7} width={STAFF_W + 20} height={27} rx={3} fill={part.color} opacity={0.13} />
-                <Staff width={STAFF_W} seed={system * 7 + p + 1} />
-              </g>
-            )
-          }),
-        )}
-      </svg>
-    </div>
-  )
-}
-
-/** Step 3: every player's music fills fresh pages and becomes its own PDF. */
-function ExportDrawing() {
-  const { ref, stage } = useStages([900, 1300, 900, 2600], 3)
-  const rows = 6
-  return (
-    <div ref={ref} className="home-figure">
-      <svg viewBox="0 0 340 240" role="img" aria-label="Three part pages fill with music and each becomes a PDF file">
-        {PARTS.map((part, p) => {
-          const x = 22 + p * 104
-          const y = 22
-          return (
-            <g key={part.name}>
-              <rect x={x} y={y} width={92} height={120} rx={3} fill="#fffef9" stroke={INK} strokeWidth={1.3} />
-              <text x={x + 46} y={y + 13} textAnchor="middle" fill={part.color} fontSize={8} fontWeight={700} fontFamily="DM Sans, sans-serif">{part.name}</text>
-              {Array.from({ length: rows }, (_, r) => {
-                const on = stage >= 1
-                return (
-                  <g
-                    key={r}
-                    className="home-slide"
-                    style={{ opacity: on ? 1 : 0, transform: `translateY(${on ? 0 : -6}px)`, transitionDelay: on ? `${r * 110 + p * 60}ms` : '0ms' }}
-                  >
-                    <g transform={`translate(${x + 8} ${y + 22 + r * 16})`}>
-                      <Staff width={76} seed={p * 11 + r + 3} gap={1.9} bars={2} />
-                    </g>
-                  </g>
-                )
-              })}
-              <g
-                className="home-slide"
-                style={{ opacity: stage >= 2 ? 1 : 0, transform: `translateY(${stage >= 2 ? 0 : -8}px)`, transitionDelay: stage >= 2 ? `${p * 140}ms` : '0ms' }}
-              >
-                <rect x={x + 6} y={158} width={80} height={24} rx={6} fill={part.color} />
-                <text x={x + 40} y={174} textAnchor="middle" fill="#fff" fontSize={9.5} fontWeight={600} fontFamily="DM Sans, sans-serif">{part.name}.pdf</text>
-                <g transform={`translate(${x + 74} ${170})`} stroke="#fff" strokeWidth={1.3} fill="none" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M0 -5v7M-3 -1l3 3 3-3" />
-                </g>
-              </g>
-            </g>
-          )
-        })}
-        <g className="home-fade" opacity={stage >= 3 ? 1 : 0}>
-          <text x={170} y={212} textAnchor="middle" fill={INK} fontSize={10} fontFamily="DM Sans, sans-serif" opacity={0.6}>One PDF per instrument</text>
-        </g>
-      </svg>
-    </div>
-  )
 }
 
 function Step({ number, title, children, drawing }: { number: number; title: string; children: ReactNode; drawing: ReactNode }) {
