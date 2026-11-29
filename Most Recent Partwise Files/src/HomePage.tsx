@@ -313,15 +313,15 @@ export function HomePage() {
       <div id="how" className="home-steps">
         <Step number={1} title="Label" drawing={<LabelDrawing />}>
           <p>
-            Using our detection system, any PDF you upload will be segmented on the staffs. Give the program the
-            instrument names from top to bottom of how they appear on the score.
+            Our detection system finds every staff in the PDF you upload. Give the program the instrument names in
+            the order they appear on the score, from top to bottom.
           </p>
         </Step>
         <Step number={2} title="Split" drawing={<SplitDrawing />}>
           <p>
             Each page is cut along its staffs, and every player’s lines are pulled out of the score and put in
-            order. Fix any issues by labeling with either the staff or system text boxes, with a simple click and
-            drag system.
+            order. If something lands in the wrong place, click and drag a Shared text or Part text box over it to
+            fix it.
           </p>
         </Step>
         <Step number={3} title="Export" drawing={<ExportDrawing />}>
